@@ -6,13 +6,31 @@ En este laboratorio, un respaldo accesible desde la web reveló un nombre de usu
 
 Desplegué Obsession desde Kali. El contenedor recibió la dirección privada `172.17.0.2` en mi entorno. Las cuatro solicitudes ICMP recibieron respuesta, con un 0 % de pérdida.
 
+Desde la carpeta con el paquete de Obsession y el script de DockerLabs, ejecuté el siguiente comando.
+
+```bash
+sudo bash auto_deploy.sh obsession.tar
+```
+
+En otra terminal, comprobé la conectividad con la IP que mostró el despliegue.
+
+```bash
+ping -c 4 172.17.0.2
+```
+
 ![Dirección IP asignada al contenedor](capturas/01-despliegue.png)
 
 ![Resultado de la comprobación de conectividad](capturas/02-conectividad.png)
 
 ## 2. Reconocimiento de servicios
 
-El escaneo de Nmap identificó tres puertos TCP abiertos.
+Para identificar los puertos TCP abiertos y las versiones de los servicios, ejecuté el siguiente comando.
+
+```bash
+nmap -sV -p- 172.17.0.2 -oN escaneo
+```
+
+La opción `-p-` recorre todos los puertos TCP, `-sV` identifica los servicios y `-oN escaneo` guarda la salida en el archivo `escaneo`. El escaneo identificó tres puertos abiertos.
 
 | Puerto | Servicio | Versión detectada |
 | --- | --- | --- |
@@ -38,6 +56,15 @@ La enumeración web con DIRB detectó dos directorios con listado habilitado. Un
 
 La prueba de contraseñas reveló que la cuenta usaba una contraseña fácil de adivinar. La autenticación por SSH confirmó el acceso como usuario sin privilegios de root. Tras iniciar sesión, descargué y revisé los archivos del directorio `Documentos`. La imagen que encontré allí no aportó ninguna pista adicional.
 
+Una vez dentro de la sesión, comprobé el directorio de trabajo y listé su contenido.
+
+```bash
+pwd
+ls
+```
+
+El listado mostraba `Documentos` y `Proyectos`.
+
 ![Sesión del usuario y listado de su directorio personal](capturas/06-sesion-ssh.png)
 
 ## 5. Escalada de privilegios y cierre del reto
@@ -45,6 +72,15 @@ La prueba de contraseñas reveló que la cuenta usaba una contraseña fácil de 
 Al revisar los permisos de sudo encontré que la cuenta podía ejecutar Vim como root. Un editor con capacidad para lanzar procesos externos se convierte en una vía de escalada cuando se ejecuta con esos privilegios. La salida de `id` confirmó que la sesión resultante tenía `uid=0(root)` y `gid=0(root)`.
 
 En el directorio personal de root encontré `Video-Nagore-Fernandez.txt`. El archivo contenía el enlace al vídeo que mencionaba el chat de FTP. Abrí el vídeo y confirmé que era el recurso al que apuntaba la pista.
+
+Verifiqué la identidad de la sesión con estos comandos.
+
+```bash
+whoami
+id
+```
+
+`whoami` devolvió `root` y `id` confirmó los identificadores de usuario y grupo.
 
 ![Identidad de root y archivo final en su directorio personal](capturas/07-root.png)
 
