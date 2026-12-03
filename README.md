@@ -50,6 +50,14 @@ En FTP encontré y descargué `chat-gonza.txt` y `pendientes.txt`. El primero me
 
 ![Listado de los dos archivos disponibles por FTP](capturas/05-archivos-ftp.png)
 
+Después de descargar los archivos, comprobé su contenido desde la carpeta local del laboratorio.
+
+```bash
+ls
+cat chat-gonza.txt
+cat pendientes.txt
+```
+
 La enumeración web con DIRB detectó dos directorios con listado habilitado. Uno alojaba un manifiesto y el otro exponía un archivo de respaldo que revelaba el nombre de usuario utilizado en varios servicios. La búsqueda aportó una pista que no era visible al visitar la portada.
 
 ## 4. Acceso por SSH
@@ -67,6 +75,8 @@ El listado mostraba `Documentos` y `Proyectos`.
 
 ![Sesión del usuario y listado de su directorio personal](capturas/06-sesion-ssh.png)
 
+En mi sesión, la salida de `pwd` era `/home/russoski`. Esto confirmó a qué cuenta correspondía el acceso. La pista acerca del vídeo seguía apuntando a un recurso distinto de la imagen encontrada en `Documentos`.
+
 ## 5. Escalada de privilegios y cierre del reto
 
 Al revisar los permisos de sudo encontré que la cuenta podía ejecutar Vim como root. Un editor con capacidad para lanzar procesos externos se convierte en una vía de escalada cuando se ejecuta con esos privilegios. La salida de `id` confirmó que la sesión resultante tenía `uid=0(root)` y `gid=0(root)`.
@@ -83,6 +93,16 @@ id
 `whoami` devolvió `root` y `id` confirmó los identificadores de usuario y grupo.
 
 ![Identidad de root y archivo final en su directorio personal](capturas/07-root.png)
+
+Una vez confirmada la identidad de root, volví al directorio personal de esa cuenta y comprobé el archivo final.
+
+```bash
+cd
+ls
+cat Video-Nagore-Fernandez.txt
+```
+
+El listado devolvió `Video-Nagore-Fernandez.txt` y la lectura mostró una nota con la URL del vídeo. Ese archivo fue el resultado final del recorrido documentado.
 
 ## Mitigaciones
 
